@@ -33,7 +33,7 @@ function mine(kind, names) {
   return got;
 }
 export async function pack(newMusic) {
-  const from = { a: 'a-short', e: 'e-short', i: 'i-short', o: 'o-short', u: 'u-short', c: 'k' }, L = mine('letters', LETTERS), W = mine('words', WORDS), P = { ph: {}, w: {}, own: { ph: Object.keys(L), w: Object.keys(W) } };
+  const from = { a: 'a-short', e: 'e-short', i: 'i-short', o: 'o-short', u: 'u-short', c: 'k', q: 'qu' }, L = mine('letters', LETTERS), W = mine('words', WORDS), P = { ph: {}, w: {}, own: { ph: Object.keys(L), w: Object.keys(W) } };
   for (const ch of LETTERS) P.ph[ch] = L[ch] || fs.readFileSync(at('tools', 'phonemes', (from[ch] || ch) + '.mp3')).toString('base64');
   for (const w of WORDS) { if (W[w]) P.w[w] = W[w]; else { const t = tidy(wav(at('tools', 'voice', w + '.wav'))); P.w[w] = mp3([t.x], t.sr, 96).toString('base64'); } }
   const out = at('sounds.js'), HEAD = 'window.FT_SOUNDS='; if (!newMusic && fs.existsSync(out)) P.music = JSON.parse(fs.readFileSync(out, 'utf8').slice(HEAD.length, -1)).music;

@@ -12,6 +12,6 @@ export const LEVELS = [
 ];
 export const ALL_WORDS = LEVELS.flatMap(l => l.words);
 LEVELS[5].words = ALL_WORDS;
-/* the practice screen: every letter with one simple sound (so no q or x) */
-export const LETTERS = [...'abcdefghijklmnoprstuvwyz'];
+/* the practice screen: the whole alphabet (q says /kw/, x says /ks/; the reading words still leave them out) */
+export const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];
 if (ALL_WORDS.some(w => !/^[bcdfghjklmnprstvwyz][aeiou][bcdfgklmnpstvz]$/.test(w))) throw new Error('not a simple CVC word');
