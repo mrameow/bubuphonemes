@@ -1,6 +1,6 @@
 // Offline support: after the first visit the game works with no internet.
 // Network-first: with signal the newest files are used and saved; without, the saved copy.
-const CACHE = 'fishtrap-3d-v7';
+const CACHE = 'fishtrap-3d-v8';
 const FILES = ['./', './index.html', './style.css', './sounds.js', './game.js', './manifest.json', './logo.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
