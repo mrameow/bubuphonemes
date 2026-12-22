@@ -280,7 +280,7 @@ function frame(ms) {
   if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else if (world.sun.castShadow) world.sun.castShadow = false; else world.lite(); } frames = 60; slow = 0; } }
 }
 
-document.fonts.load('700 40px Andika').catch(() => {}).then(() => {
+document.fonts.load('700 40px Readable').catch(() => {}).then(() => {
   resize(); title(); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600);
 });
 if (TEST) window.__ft = { VIEWS, look: (v) => { VIEWS.dbg = () => v; view = 'dbg'; moveCam(0, true); renderer.render(scene, cam); }, step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, A, tapFish, tapTray, start, finish, toCatch, scene, cam, get dpr() { return dpr; }, caught, shelf, ALL_WORDS, practice, world, boy, girl };

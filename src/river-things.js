@@ -77,7 +77,7 @@ function letterTexture(ch, on) {
     x.fillStyle = 'rgba(50,34,18,.28)'; x.beginPath(); x.arc(0, 7, 111, 0, 7); x.fill();
     for (let i = 0; i < 18; i++) { x.save(); x.rotate(i / 18 * 6.283); x.fillStyle = on ? (i % 2 ? '#f6b52e' : '#ffd66a') : (i % 2 ? '#4f8a34' : '#78b048'); x.beginPath(); x.moveTo(-22, -88); x.quadraticCurveTo(-8 + R() * 8, -132, 22, -96); x.quadraticCurveTo(0, -80, -22, -88); x.fill(); x.restore(); }
     x.fillStyle = '#7b5327'; x.beginPath(); x.arc(0, 0, 99, 0, 7); x.fill(); x.fillStyle = on ? '#fff3c4' : '#fffaf0'; x.beginPath(); x.arc(0, 0, 90, 0, 7); x.fill();
-    x.fillStyle = '#3a2010'; x.font = '700 150px Andika'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(ch, 0, 'gjpqy'.includes(ch) ? 30 : 'bdfhklt'.includes(ch) ? 54 : 42);
+    x.fillStyle = '#3a2010'; x.font = '700 150px Readable'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(ch, 0, 'gjpqy'.includes(ch) ? 30 : 'bdfhklt'.includes(ch) ? 54 : 42);
   });
 }
 export function makeLetterFish(ch, kind) {

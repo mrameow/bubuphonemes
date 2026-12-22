@@ -2,8 +2,8 @@
 const O = 'stroke="#3a2413" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
 const svg = (s, vb = '0 0 100 100') => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`;
 export const ICON = {
-  play: svg(`<path d="M32 17 L82 50 L32 83 Z" fill="#fffaf0" ${O}/>`),
-  next: svg(`<path d="M14 38 H50 V18 L88 50 L50 82 V62 H14 Z" fill="#fffaf0" ${O}/>`),
+  play: svg(`<g stroke-linejoin="round" stroke-linecap="round"><path d="M30 25 L72 50 L30 75 Z" fill="#3a2413" stroke="#3a2413" stroke-width="26"/><path d="M30 25 L72 50 L30 75 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="10"/></g>`),
+  next: svg(`<g stroke-linejoin="round" stroke-linecap="round"><path d="M16 41 H51 V24 L83 50 L51 76 V59 H16 Z" fill="#3a2413" stroke="#3a2413" stroke-width="20"/><path d="M16 41 H51 V24 L83 50 L51 76 V59 H16 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="5"/></g>`),
   again: svg(`<path d="M76 58 A28 28 0 1 1 67 29" fill="none" stroke="#3a2413" stroke-width="21" stroke-linecap="round"/><path d="M76 58 A28 28 0 1 1 67 29" fill="none" stroke="#fffaf0" stroke-width="11" stroke-linecap="round"/><path d="M58 38 L88 40 L80 11 Z" fill="#fffaf0" ${O}/>`),
   home: svg(`<path d="M22 82 V46 H78 V82 Z" fill="#d9ad66" ${O}/><path d="M42 82 V58 H58 V82" fill="#5b3a20" ${O}/><path d="M8 51 L50 14 L92 51 L80 55 L50 32 L20 55 Z" fill="#fffaf0" ${O}/>`),
   ear: svg(`<path d="M27 45 C24 12 76 8 75 42 C74 60 60 60 59 76 C57 94 34 94 33 76" fill="#d59a6c" ${O}/><path d="M39 46 C38 28 62 26 61 43 C60 54 49 53 50 64" fill="none" ${O}/>`),
