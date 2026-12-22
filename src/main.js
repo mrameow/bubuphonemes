@@ -5,7 +5,7 @@ import { buildWorld, basket, height } from './world.js';
 import { makePerson, PEOPLE_MODELS } from './people.js';
 import { makeBubu, makeLetterFish, makeTray, makeRing, makeParticles, plainFish } from './river-things.js';
 import { makeObject } from './objects.js';
-import { LEVELS, ALL_WORDS } from './words.js';
+import { LEVELS, ALL_WORDS, LETTERS } from './words.js';
 import { ICON } from './icons.js';
 import * as A from './audio.js';
 
@@ -129,12 +129,20 @@ function clean() { clearJobs(); A.hush(); say(null); point(null); ring.visible =
 function title() {
   clean(); view = 'title'; placeCast(); boy.userData.pose('wave'); girl.userData.pose('sit'); [boy, girl].forEach(p => p.userData.look('smile'));
   const L = newLayer('title'), sign = el('div', 'logo', '<h1><img src="logo.png" alt="Bubu Phonemes" draggable="false"></h1><p hidden></p>', L);
-  const go = button('btn go', 'play', 'Play', L, () => { A.fx('yes'); map(); });
+  const menu = el('div', 'menu', '', L), go = button('btn go', 'play', 'Play', menu, () => { A.fx('yes'); map(); }); button('btn', 'ear', 'Letter sounds', menu, practice);
   const c = el('div', 'corner r', '', L); soundButton(c);
   if (document.fullscreenEnabled) button('btn round small', 'full', '', c, () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }, 'Full screen');
   /* teacher: hold the logo for 3 seconds to open or close every level */
   let held = 0; const off = () => clearTimeout(held); sign.addEventListener('pointerdown', () => { off(); held = setTimeout(() => { openAll = !openAll; save('fishtrap-unlock-all', openAll); $('p', sign).hidden = false; $('p', sign).textContent = openAll ? 'All places are open.' : 'Places open one by one.'; }, 3000); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) sign.addEventListener(e, off);
   point(onEl(go), 1.5);
+}
+
+/* ---------- practice: tap any letter, hear its sound, as often as you like ---------- */
+function practice() {
+  clean(); view = 'title'; placeCast(); boy.userData.pose('idle'); girl.userData.pose('sit');
+  const L = newLayer('board'); el('h2', '', 'Tap a letter. Listen!', L); const grid = el('div', 'letters', '', L); let turn = 0;
+  const first = LETTERS.map(ch => button(`letter ${'aeiou'.includes(ch) ? 'v' : ''}`, null, ch, grid, (e, b) => { const mine = ++turn; A.start().then(() => { if (mine !== turn || !b.isConnected) return; for (const x of grid.children) x.classList.remove('lit'); b.classList.add('lit', 'heard'); after(Math.max(0.45, A.sound(ch)), () => { if (mine === turn) b.classList.remove('lit'); }); }); point(null); }, 'letter ' + ch))[0];
+  button('btn round small', 'home', '', el('div', 'corner l', '', L), title, 'Home'); soundButton(el('div', 'corner r', '', L)); point(onEl(first), 2);
 }
 
 /* ---------- choose a fishing place ---------- */
@@ -273,5 +281,5 @@ function frame(ms) {
 document.fonts.load('700 40px Andika').catch(() => {}).then(() => {
   resize(); title(); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600);
 });
-if (TEST) window.__ft = { VIEWS, look: (v) => { VIEWS.dbg = () => v; view = 'dbg'; moveCam(0, true); renderer.render(scene, cam); }, step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, A, tapFish, tapTray, start, finish, toCatch, scene, cam, get dpr() { return dpr; }, caught, shelf, ALL_WORDS, world, boy, girl };
+if (TEST) window.__ft = { VIEWS, look: (v) => { VIEWS.dbg = () => v; view = 'dbg'; moveCam(0, true); renderer.render(scene, cam); }, step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, A, tapFish, tapTray, start, finish, toCatch, scene, cam, get dpr() { return dpr; }, caught, shelf, ALL_WORDS, practice, world, boy, girl };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');

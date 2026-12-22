@@ -2,10 +2,10 @@
    Your own recordings in my-sounds/letters and my-sounds/words are used first. */
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import lame from '@breezystack/lamejs';
-import { ALL_WORDS as WORDS } from '../src/words.js';
+import { ALL_WORDS as WORDS, LETTERS } from '../src/words.js';
 const STRETCH = 1.2;   /* words last 20% longer, same pitch. 1 = natural speed */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => path.join(root, ...p);
-const LETTERS = [...new Set(WORDS.join(''))].sort(), KINDS = ['.mp3', '.wav', '.m4a', '.ogg'];
+const KINDS = ['.mp3', '.wav', '.m4a', '.ogg'];
 
 function mp3(chans, sr, kbps) { const enc = new lame.Mp3Encoder(chans.length, sr, kbps), out = []; for (let i = 0; i < chans[0].length; i += 1152) { const b = enc.encodeBuffer(...chans.map(c => c.subarray(i, i + 1152))); if (b.length) out.push(Buffer.from(b)); } const e = enc.flush(); if (e.length) out.push(Buffer.from(e)); return Buffer.concat(out); }
 function wav(file) { const b = fs.readFileSync(file); let i = 12, fmt, data; while (i < b.length - 8) { const id = b.toString('latin1', i, i + 4), n = b.readUInt32LE(i + 4); if (id === 'fmt ') fmt = { type: b.readUInt16LE(i + 8), ch: b.readUInt16LE(i + 10), sr: b.readUInt32LE(i + 12), bits: b.readUInt16LE(i + 22) }; if (id === 'data') data = b.subarray(i + 8, i + 8 + n); i += 8 + n + (n & 1); }

@@ -13,6 +13,9 @@ A reading game for beginners. Children hear three letter fish, catch them in the
 
 Five words make one level. There are six levels: a, e, i, o, u, and all five mixed.
 
+## Letter sounds
+The second button on the title screen shows 24 letters. Tap one to hear its sound, as many times as you like. `q` and `x` are left out because they make two sounds.
+
 ## Word rule
 Only CVC words where one letter makes one simple sound: plain consonants and short vowels. `x` (two sounds, k + s), `qu`, double letters and letter teams are left out. The list is in `src/words.js`, and the build stops if a word breaks the pattern.
 
