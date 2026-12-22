@@ -1,4 +1,5 @@
 /* main.js — Bubu Phonemes: hear three letter fish, catch them in order, read the word. */
+import { keepFresh, version } from './update.js';
 import * as THREE from 'three';
 import { clamp, lerp, smooth, rng } from './art.js';
 import { buildWorld, basket, height } from './world.js';
@@ -22,8 +23,8 @@ const isOpen = (i) => openAll || i === 0 || (stars[LEVELS[i - 1].id] || 0) > 0;
 const $ = (q, r = document) => r.querySelector(q), ui = $('#ui');
 function el(tag, cls = '', html = '', parent = ui) { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; if (parent) parent.append(e); return e; }
 function button(cls, icon, text, parent, fn, name = text) { const b = el('button', cls, (icon ? `<i>${ICON[icon]}</i>` : '') + (text ? `<span>${text}</span>` : ''), parent); b.setAttribute('aria-label', name); b.addEventListener('click', (e) => { A.start(); idle = 0; fn(e, b); }); return b; }
-let layer = null;
-function newLayer(cls) { if (layer) layer.remove(); layer = el('div', 'layer ' + cls); ui.prepend(layer); return layer; }
+let layer = null, lookForNew = () => {};
+function newLayer(cls) { if (layer) layer.remove(); layer = el('div', 'layer ' + cls); ui.prepend(layer); if (cls === 'title') { el('div', 'ver', 'v' + version, layer); lookForNew(); } return layer; }
 
 /* ---------- three.js ---------- */
 const canvas = $('#view');
@@ -282,4 +283,4 @@ document.fonts.load('700 40px Andika').catch(() => {}).then(() => {
   resize(); title(); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600);
 });
 if (TEST) window.__ft = { VIEWS, look: (v) => { VIEWS.dbg = () => v; view = 'dbg'; moveCam(0, true); renderer.render(scene, cam); }, step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, A, tapFish, tapTray, start, finish, toCatch, scene, cam, get dpr() { return dpr; }, caught, shelf, ALL_WORDS, practice, world, boy, girl };
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));

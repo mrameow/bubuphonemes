@@ -1,7 +1,7 @@
 /* people.js — the two children (and a mum and dad) built from the character sheets:
    bark-cloth clothes, woven headband, leaf sash, bead necklace, flower crown. */
 import * as THREE from 'three';
-import { PAL, G, Builder, toon, toonVC, toonVC2, canvasTex, mergeGeometries, rng, lerp } from './art.js';
+import { PAL, G, Builder, softEdge, toon, toonVC, toonVC2, canvasTex, mergeGeometries, rng, lerp } from './art.js';
 
 /* ---------- face: painted on a curved patch so it can change expression ---------- */
 const FW = 384, FH = 288;
@@ -179,7 +179,7 @@ export function makePerson(opt = {}) {
       body.position.y = by; body.scale.y = (adult ? 1.22 : 1) * sy;
     },
   };
-  return root;
+  return softEdge(root, 1.3);
 }
 
 /* the three "people" words */

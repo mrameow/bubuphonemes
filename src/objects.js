@@ -1,7 +1,7 @@
 /* objects.js — the little picture models for the word cards.
    Each maker returns one toon mesh facing +Z, already scaled to size 1 so every outline is the same weight. */
 import * as THREE from 'three';
-import { PAL, G, Builder } from './art.js';
+import { PAL, G, Builder, softEdge } from './art.js';
 
 const PI = Math.PI, V = (a) => new THREE.Vector3(...a), UP = new THREE.Vector3(0, 1, 0);
 const INK = 0x1d1512;
@@ -752,5 +752,5 @@ export function makeObject(word) {
   inner.add(model); model.position.set(-c.x, -box3.min.y, -c.z);
   inner.scale.setScalar(k);
   const out = new THREE.Group(); out.add(inner); out.name = word;
-  return out;
+  return softEdge(out);
 }

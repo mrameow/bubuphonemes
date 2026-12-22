@@ -1,6 +1,6 @@
 /* river-things.js — the bubu fish trap, the letter fish, floating trays, rings, splashes. */
 import * as THREE from 'three';
-import { PAL, G, Builder, toon, toonVC, RAMP, hullMaterial, addHullNormals, canvasTex, rng, lerp, smooth, clamp } from './art.js';
+import { PAL, G, Builder, softEdge, toon, toonVC, RAMP, OUTLINE, EDGE, hullMaterial, addHullNormals, canvasTex, rng, lerp, smooth, clamp } from './art.js';
 import { clock } from './world.js';
 
 /* ---------- bubu: open bamboo barrel, mouth at +x, tied tail at -x ---------- */
@@ -61,12 +61,13 @@ function fishParts() {
   });
   const vc = bendy(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP }), 'vc');
   const g2 = body.clone(); addHullNormals(g2);
-  const hull = new THREE.MeshBasicMaterial({ color: PAL.outline, side: THREE.BackSide }); hull.onBeforeCompile = (s) => { s.uniforms.uT = clock; s.vertexShader = 'uniform float uT; attribute vec3 hullN;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + hullN*0.016;\n' + BEND()); }; hull.customProgramCacheKey = () => 'bendhull';
-  return fishKit = { body, bodyHull: g2, skins, vc, hull };
+  const edge = (o) => { const hull = new THREE.MeshBasicMaterial({ side: THREE.BackSide, ...o }); hull.onBeforeCompile = (s) => { s.uniforms.uT = clock; s.vertexShader = 'uniform float uT; attribute vec3 hullN;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + hullN*0.016;\n' + BEND()); }; hull.customProgramCacheKey = () => 'bendhull'; return hull; };
+  const hull = edge({ color: OUTLINE ? PAL.outline : 0x4d5c58 }), finHull = OUTLINE ? hull : edge({ color: EDGE, vertexColors: true });
+  return fishKit = { body, bodyHull: g2, skins, vc, hull, finHull };
 }
 export function plainFish(kind = 0) {
   const K = fishParts(), s = K.skins[kind % 3], g = new THREE.Group();
-  const a = new THREE.Mesh(K.body, s.mat), b = new THREE.Mesh(s.fins, K.vc), c = new THREE.Mesh(K.bodyHull, K.hull), d = new THREE.Mesh(s.fins, K.hull);
+  const a = new THREE.Mesh(K.body, s.mat), b = new THREE.Mesh(s.fins, K.vc), c = new THREE.Mesh(K.bodyHull, K.hull), d = new THREE.Mesh(s.fins, K.finHull);
   a.castShadow = true; g.add(a, b, c, d); g.traverse(o => o.raycast = () => {}); return g;
 }
 /* round leaf-edged disc with a letter: always faces the player */
@@ -93,7 +94,7 @@ export function makeTray() {
   const b = new Builder();
   b.add(G.cyl(0.92, 0.8, 0.13, 26), 0xc4934b, { p: [0, 0, 0], top: 0xe2bc74 }); b.add(G.torus(0.9, 0.065, 30), PAL.bambooDark, { p: [0, 0.07, 0], r: [Math.PI / 2, 0, 0] });
   for (let i = -5; i <= 5; i++) { const L = 2 * Math.sqrt(0.7 - (i * 0.15) ** 2); if (L > 0) { b.add(G.box(L, 0.012, 0.05), i % 2 ? 0xf0d49a : 0xcfa25a, { p: [0, 0.072, i * 0.15] }); b.add(G.box(0.05, 0.014, L), i % 2 ? 0xd9b26a : 0xf0d49a, { p: [i * 0.15, 0.073, 0] }); } }
-  return b.build({ outline: 0.018 });
+  return softEdge(b.build({ outline: 0.018 }));
 }
 
 /* ---------- green ring that says "tap here" ---------- */
