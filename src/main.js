@@ -1,5 +1,5 @@
 /* main.js — Bubu Phonemes: hear three letter fish, catch them in order, read the word. */
-import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js';
+import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js'; import * as W from './who.js';
 import * as THREE from 'three';
 import { clamp, lerp, smooth, rng } from './art.js';
 import { buildWorld, basket, height } from './world.js';
@@ -14,8 +14,10 @@ import * as A from './audio.js';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const TEST = location.search === '?test'; /* testing never touches a child's progress */
 const save = (k, v) => { if (TEST) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window: play without saving */ } };
-const stars = Object.assign({}, load('fishtrap-stars2', {}));
-const rawCatch = load('fishtrap-catch', []), caught = new Set((Array.isArray(rawCatch) ? rawCatch : Object.keys(rawCatch || {})).filter(w => ALL_WORDS.includes(w)));
+const stars = {}, caught = new Set(); /* each pupil has their own (who.js) */
+const count = () => W.prize('bubuphonemes', caught.size, ALL_WORDS.length, 'words');
+function mine() { for (const k in stars) delete stars[k]; Object.assign(stars, W.load('fishtrap-stars2', {})); caught.clear(); const c = W.load('fishtrap-catch', []); (Array.isArray(c) ? c : Object.keys(c || {})).forEach(w => ALL_WORDS.includes(w) && caught.add(w)); if (W.now()) count(); }
+mine(); W.setup({ sound: (k) => { A.start(); A.fx(k === 'yes' ? 'yes' : 'tap'); }, changed() { mine(); title(); } });
 let openAll = !!load('fishtrap-unlock-all', false);
 const isOpen = (i) => openAll || i === 0 || (stars[LEVELS[i - 1].id] || 0) > 0;
 
@@ -131,8 +133,8 @@ function title() {
   clean(); view = 'title'; placeCast(); boy.userData.pose('wave'); girl.userData.pose('sit'); [boy, girl].forEach(p => p.userData.look('smile'));
   const L = newLayer('title'), sign = el('div', 'logo', '<h1><img src="logo.png" alt="Bubu Phonemes" draggable="false"></h1><p hidden></p>', L);
   homeButton((tap) => { if (L.isConnected) button('btn round small', 'home', '', el('div', 'corner l', '', L), () => { A.fx('tap'); tap(); }, 'All games'); });
-  const menu = el('div', 'menu', '', L), go = button('btn go', 'play', 'Play', menu, () => { A.fx('yes'); map(); }); button('btn', 'ear', 'Letter sounds', menu, practice);
-  const c = el('div', 'corner r', '', L); soundButton(c);
+  const menu = el('div', 'menu', '', L), go = button('btn go', 'play', 'Play', menu, () => { A.fx('yes'); W.need(map); }); button('btn', 'ear', 'Letter sounds', menu, practice);
+  W.chip(L); const c = el('div', 'corner r', '', L); soundButton(c);
   screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'));
   /* teacher: hold the logo for 3 seconds to open or close every level */
   let held = 0; const off = () => clearTimeout(held); sign.addEventListener('pointerdown', () => { off(); held = setTimeout(() => { openAll = !openAll; save('fishtrap-unlock-all', openAll); $('p', sign).hidden = false; $('p', sign).textContent = openAll ? 'All places are open.' : 'Places open one by one.'; }, 3000); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) sign.addEventListener(e, off);
@@ -228,7 +230,7 @@ function tapTray(t) {
   if (g.done) { if (u.w === g.word) { A.word(g.word); hopTray(t); } return; }
   if (u.w !== g.word) { if (u.busy) return; u.busy = true; g.slip = true; A.fx('no'); girl.userData.look('think'); say('girl', 'No. <br>Listen again.'); const x = t.position.x; tween(0.5, (k) => { t.position.x = x + Math.sin(k * 18) * 0.13 * (1 - k); }, () => { u.busy = false; layout(); }, 'line'); after(0.6, () => { if (!g.done) readOut(); }); after(2.4, () => { if (!g.done) girl.userData.look('smile'); }); point(onObj(g.trays.find(q => q.userData.w === g.word), 0.6), g.missed === g.word ? 2.5 : 8); g.missed = g.word; return; }
   /* right! */
-  g.done = true; if (g.lit) { g.lit.forEach(j => { const k = jobs.indexOf(j); if (k >= 0) jobs.splice(k, 1); }); g.lit = null; } if (g.slip) g.slips++; point(null); A.hush(); const said = A.word(g.word); after(said + 0.15, () => A.fx('yes')); /* the word alone first, then the chime */ caught.add(g.word); save('fishtrap-catch', [...caught]);
+  g.done = true; if (g.lit) { g.lit.forEach(j => { const k = jobs.indexOf(j); if (k >= 0) jobs.splice(k, 1); }); g.lit = null; } if (g.slip) g.slips++; point(null); A.hush(); const said = A.word(g.word); after(said + 0.15, () => A.fx('yes')); /* the word alone first, then the chime */ caught.add(g.word); W.save('fishtrap-catch', [...caught]); count();
   g.tiles.forEach((b, i) => after(0.35 + i * 0.05, () => b.classList.add('lit'))); after(1.7, () => g.tiles.forEach(b => b.classList.remove('lit')));
   boy.userData.pose('cheer'); boy.userData.look('happy'); girl.userData.pose('sitcheer'); girl.userData.look('happy'); say('girl', `Yes! ${g.word}!`); bits.stars(t.position.x, 1, t.position.z); hopTray(t);
   g.trays.filter(q => q !== t).forEach((q, i) => { q.userData.rest = false; world.splash(q.position.x, q.position.z, 0.8); tween(0.7, (k) => { q.scale.setScalar(Math.max(0.01, 1 - k)); }, () => scene.remove(q)); });
@@ -245,7 +247,7 @@ function stash(t) {
 
 /* ---------- the end: by the campfire ---------- */
 function finish() {
-  const { li, slips, level } = game, got = slips <= 1 ? 3 : slips <= 3 ? 2 : 1; stars[level.id] = Math.max(stars[level.id] || 0, got); save('fishtrap-stars2', stars); clean(); view = 'camp'; placeCast(); [boy, girl].forEach(p => p.userData.look('happy')); moveCam(0, true); A.fx('win');
+  const { li, slips, level } = game, got = slips <= 1 ? 3 : slips <= 3 ? 2 : 1; stars[level.id] = Math.max(stars[level.id] || 0, got); W.save('fishtrap-stars2', stars); clean(); view = 'camp'; placeCast(); [boy, girl].forEach(p => p.userData.look('happy')); moveCam(0, true); A.fx('win');
   const L = newLayer('end'), s = el('div', 'stars', ICON.star.repeat(3), L), row = el('div', 'row', '', L); [...s.children].slice(0, got).forEach((e, i) => after(0.5 + i * 0.4, () => { e.classList.add('on'); A.fx('star'); }));
   after(0.4, () => say('girl', 'We did it!')); bits.stars(7.1, 2.6, -3.4, 60); after(0.8, () => bits.stars(6.2, 2.9, -3.4, 40)); after(1.5, () => bits.stars(8.1, 2.9, -3.4, 40));
   const more = li + 1 < LEVELS.length; after(1.4, () => { button('btn', 'again', 'Again', row, () => { A.fx('tap'); start(li); }); const b = button('btn go', more ? 'next' : 'home', more ? 'Next' : 'Home', row, () => { A.fx('tap'); map(); }); b.dataset.back = ''; point(onEl(b), 2.5); });
@@ -275,7 +277,7 @@ function step(dt) {
   overlay();
 }
 function frame(ms) {
-  requestAnimationFrame(frame); const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam);
+  requestAnimationFrame(frame); if (W.isOpen()) { last = ms; return; } const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam);
   /* weak phone: draw fewer pixels, then drop shadows */
   if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else if (world.sun.castShadow) world.sun.castShadow = false; else world.lite(); } frames = 60; slow = 0; } }
 }
@@ -284,4 +286,4 @@ document.fonts.load('700 40px Readable').catch(() => {}).then(() => {
   resize(); title(); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600);
 });
 if (TEST) window.__ft = { VIEWS, look: (v) => { VIEWS.dbg = () => v; view = 'dbg'; moveCam(0, true); renderer.render(scene, cam); }, step: (s) => { for (let t = 0; t < s; t += 0.03) step(0.03); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, A, tapFish, tapTray, start, finish, toCatch, scene, cam, get dpr() { return dpr; }, caught, shelf, ALL_WORDS, practice, world, boy, girl };
-lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title') && !W.isOpen());

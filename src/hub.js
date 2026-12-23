@@ -36,8 +36,8 @@ addEventListener('message', (e) => { if (!inside || e.source !== window.parent |
 
 /* ---- the phone's Back button: it presses the page's own back button (top left). A page or a card with another way back marks that button with data-back.
    On the first screen: home to the menu, or out of the game when it was opened alone. ---- */
-const onTitle = () => !!document.querySelector('.layer.title');
-function pageBack() { const b = [...document.querySelectorAll('.layer [data-back]'), ...document.querySelectorAll('.layer .corner.l button')].find(x => x.getClientRects().length && !x.disabled); if (b) b.click(); }
+const onTitle = () => !!document.querySelector('.layer.title') && !document.querySelector('.who-is'); /* .who-is: the players' screen lies on top (who.js) */
+function pageBack() { const b = [...document.querySelectorAll('.who-is [data-back]'), ...document.querySelectorAll('.layer [data-back]'), ...document.querySelectorAll('.layer .corner.l button')].find(x => x.getClientRects().length && !x.disabled); if (b) b.click(); }
 if (inside) { for (const e of ['pointerup', 'click', 'keydown']) addEventListener(e, (x) => { if (x.isTrusted) tell('touch'); }, true); } else backButton({ back: () => { if (!onTitle()) pageBack(); }, first: onTitle });
 
 if (inside) tell('hello');
