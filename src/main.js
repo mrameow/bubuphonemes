@@ -248,7 +248,7 @@ function finish() {
   const { li, slips, level } = game, got = slips <= 1 ? 3 : slips <= 3 ? 2 : 1; stars[level.id] = Math.max(stars[level.id] || 0, got); save('fishtrap-stars2', stars); clean(); view = 'camp'; placeCast(); [boy, girl].forEach(p => p.userData.look('happy')); moveCam(0, true); A.fx('win');
   const L = newLayer('end'), s = el('div', 'stars', ICON.star.repeat(3), L), row = el('div', 'row', '', L); [...s.children].slice(0, got).forEach((e, i) => after(0.5 + i * 0.4, () => { e.classList.add('on'); A.fx('star'); }));
   after(0.4, () => say('girl', 'We did it!')); bits.stars(7.1, 2.6, -3.4, 60); after(0.8, () => bits.stars(6.2, 2.9, -3.4, 40)); after(1.5, () => bits.stars(8.1, 2.9, -3.4, 40));
-  const more = li + 1 < LEVELS.length; after(1.4, () => { button('btn', 'again', 'Again', row, () => { A.fx('tap'); start(li); }); const b = button('btn go', more ? 'next' : 'home', more ? 'Next' : 'Home', row, () => { A.fx('tap'); map(); }); point(onEl(b), 2.5); });
+  const more = li + 1 < LEVELS.length; after(1.4, () => { button('btn', 'again', 'Again', row, () => { A.fx('tap'); start(li); }); const b = button('btn go', more ? 'next' : 'home', more ? 'Next' : 'Home', row, () => { A.fx('tap'); map(); }); b.dataset.back = ''; point(onEl(b), 2.5); });
 }
 
 /* ---------- touch ---------- */
