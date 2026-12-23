@@ -1,5 +1,5 @@
 /* hub.js — joins a game to the "All games" menu. This is the SAME file in every game.
-   Change it only in _shared/game-kit, then run "Update menu.bat" in 00-all-games: it copies this file to every game.
+   Change it only in _shared/game-kit, then run "Update menu.bat" in 00-edusemaihub: it copies this file to every game.
 
    The menu opens a game inside itself, so full screen and the music rules go on from game to game.
    Opened alone (double-click, or its own website) the game works by itself and needs no menu.
@@ -11,9 +11,9 @@ import { backButton, smallScreen } from './back.js';
 const inside = window.parent !== window && window.name === 'all-games', tell = (what) => window.parent.postMessage({ allGames: what }, '*');
 
 /* ---- home ---- */
-/* opened alone: the menu may still be next door. It is the folder 00-all-games on a computer, and edusemaihub on GitHub.
+/* opened alone: the menu may still be next door. It is the folder 00-edusemaihub on a computer, and edusemaihub on GitHub.
    We ask for one tiny picture there. No picture: no button, and nothing else changes. */
-const PLACES = ['../00-all-games/', '../edusemaihub/']; let found = '', waiting = null;
+const PLACES = ['../00-edusemaihub/', '../edusemaihub/']; let found = '', waiting = null;
 if (location.protocol.startsWith('http')) { if (!/\/\d\d-[^/]*\/[^/]*$/.test(location.pathname)) PLACES.reverse(); } else PLACES.pop();
 function ask(i) { if (i >= PLACES.length) return; const p = new Image(); p.onload = () => { found = PLACES[i]; if (waiting) waiting(); }; p.onerror = () => ask(i + 1); p.src = PLACES[i] + 'here.png'; }
 if (!inside) ask(0);

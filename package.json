@@ -1,5 +1,5 @@
 {
-  "name": "fishing-trap-3d",
+  "name": "bubu-phonemes",
   "private": true,
   "type": "module",
   "scripts": { "build": "node tools/build.mjs" },
